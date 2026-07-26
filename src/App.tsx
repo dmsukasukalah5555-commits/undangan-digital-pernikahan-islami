@@ -3,6 +3,7 @@ import { InvitationData } from './types';
 import { defaultInvitationData } from './data/defaultData';
 import { PhoneContainer } from './components/PhoneContainer';
 import { EditorPanel } from './components/EditorPanel';
+import { decodeInvitationData } from './utils/urlState';
 import {
   Sparkles,
   Maximize2,
@@ -18,6 +19,33 @@ import confetti from 'canvas-confetti';
 
 export default function App() {
   const [invitationData, setInvitationData] = useState<InvitationData>(() => {
+    if (typeof window !== 'undefined') {
+      let encodedPayload = '';
+      if (window.location.hash.includes('d=')) {
+        const hashMatch = window.location.hash.match(/(?:#|&)?d=([^&]+)/);
+        if (hashMatch) encodedPayload = hashMatch[1];
+      }
+      if (!encodedPayload) {
+        const params = new URLSearchParams(window.location.search);
+        encodedPayload = params.get('d') || params.get('data') || '';
+      }
+
+      if (encodedPayload) {
+        const decodedFromUrl = decodeInvitationData(encodedPayload);
+        if (decodedFromUrl) {
+          const params = new URLSearchParams(window.location.search);
+          const guestParam = params.get('to') || params.get('guest') || params.get('nama');
+          if (guestParam) {
+            const decodedName = decodeURIComponent(guestParam).trim();
+            if (decodedName) {
+              decodedFromUrl.guestName = decodedName;
+            }
+          }
+          return decodedFromUrl;
+        }
+      }
+    }
+
     const saved = localStorage.getItem('wedding_invitation_data');
     if (saved) {
       try {
@@ -65,7 +93,11 @@ export default function App() {
 
   // Save to localStorage when invitationData updates
   useEffect(() => {
-    localStorage.setItem('wedding_invitation_data', JSON.stringify(invitationData));
+    try {
+      localStorage.setItem('wedding_invitation_data', JSON.stringify(invitationData));
+    } catch (err) {
+      console.warn('Gagal menyimpan ke localStorage (kemungkinan berkas audio/foto lokal melebihi batas simpan browser):', err);
+    }
   }, [invitationData]);
 
   // Read guest name & view mode query params from URL if present
@@ -84,7 +116,8 @@ export default function App() {
       }
 
       const modeParam = params.get('mode') || params.get('view') || params.get('invitation');
-      if (modeParam === 'view' || modeParam === '1' || modeParam === 'true' || guestParam) {
+      const hasDataPayload = window.location.hash.includes('d=') || params.has('d') || params.has('data');
+      if (modeParam === 'view' || modeParam === '1' || modeParam === 'true' || guestParam || hasDataPayload) {
         setIsViewOnly(true);
       }
     }

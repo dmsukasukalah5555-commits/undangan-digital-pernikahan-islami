@@ -7,7 +7,14 @@ import { defaultInvitationData } from '../data/defaultData';
  */
 export function encodeInvitationData(data: InvitationData): string {
   try {
-    const jsonString = JSON.stringify(data);
+    // Clone and sanitize large base64 strings so the share URL remains compact (< 2KB)
+    const sanitized = { ...data };
+    if (sanitized.bgMusicUrl && sanitized.bgMusicUrl.startsWith('data:') && sanitized.bgMusicUrl.length > 20000) {
+      // Fall back to default audio track for shared URLs if music is a huge local file
+      sanitized.bgMusicUrl = defaultInvitationData.bgMusicUrl;
+    }
+
+    const jsonString = JSON.stringify(sanitized);
     return LZString.compressToEncodedURIComponent(jsonString);
   } catch (error) {
     console.error('Failed to encode invitation data:', error);

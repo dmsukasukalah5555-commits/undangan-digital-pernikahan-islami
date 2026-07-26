@@ -3,6 +3,7 @@ import { InvitationData } from '../types';
 import { ISLAMIC_AUDIO_TRACKS, getTrackByUrl } from '../data/audioTracks';
 import { compressImageFile } from '../utils/imageCompressor';
 import { THEME_PRESETS } from '../utils/themePresets';
+import { getShareableInvitationUrl } from '../utils/urlState';
 import {
   Users,
   Calendar,
@@ -79,11 +80,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
   };
 
   const getShareLink = (guestName: string) => {
-    if (typeof window === 'undefined') return '';
-    const origin = window.location.origin;
-    const path = window.location.pathname || '/';
-    const cleanBase = `${origin}${path}`.replace(/\/+$/, '/');
-    return `${cleanBase}?mode=view&to=${encodeURIComponent(guestName)}`;
+    return getShareableInvitationUrl(data, guestName);
   };
 
   const handleShareWhatsApp = () => {
@@ -738,22 +735,51 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
               </h3>
 
               <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Unggah MP3 Kustom dari Komputer/HP</label>
+                <label className="text-[10px] text-slate-400 block mb-1">Unggah MP3 Kustom dari Komputer/HP (Maks. 5MB)</label>
                 <input
                   type="file"
-                  accept="audio/*"
+                  accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file) {
+                    if (!file) return;
+
+                    if (file.size > 5 * 1024 * 1024) {
+                      alert('Ukuran file musik terlalu besar (Maksimal 5MB). Silakan gunakan file MP3 yang lebih kecil atau masukkan URL Direct Link MP3.');
+                      e.target.value = '';
+                      return;
+                    }
+
+                    try {
+                      setUploadStatus('Membaca dan memproses file audio...');
                       const reader = new FileReader();
                       reader.onloadend = () => {
-                        onChange({ ...data, bgMusicUrl: reader.result as string });
+                        if (typeof reader.result === 'string') {
+                          onChange({ ...data, bgMusicUrl: reader.result });
+                          setUploadStatus('Lagu kustom berhasil dimuat!');
+                          setTimeout(() => setUploadStatus(null), 3000);
+                        } else {
+                          alert('Gagal membaca format file audio.');
+                          setUploadStatus(null);
+                        }
+                      };
+                      reader.onerror = () => {
+                        alert('Terjadi kesalahan saat mengunggah file musik.');
+                        setUploadStatus(null);
                       };
                       reader.readAsDataURL(file);
+                    } catch (err) {
+                      console.error('Audio upload error:', err);
+                      alert('Gagal memproses file audio lokal.');
+                      setUploadStatus(null);
+                    } finally {
+                      e.target.value = '';
                     }
                   }}
                   className="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
                 />
+                <p className="text-[10px] text-slate-400 mt-1 italic">
+                  *Tips: Musik dari upload lokal tersimpan di browser ini. Untuk pengiriman link ke tamu, disarankan memilih dari pilihan lagu Islami atau memasukkan URL MP3 publik.
+                </p>
               </div>
 
               <div>
