@@ -1,0 +1,6 @@
+{
+  "name": "Undangan Digital Pernikahan Islami",
+  "description": "Studio Pembuat & Editor Undangan Digital Pernikahan Islami 9:16 dengan Ekspor PPTX, Video Story, PDF & Musik",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
