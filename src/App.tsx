@@ -1,15 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PhoneContainer } from './components/PhoneContainer';
 import { EditorPanel } from './components/EditorPanel';
 import { useWeddingData } from './hooks/useWeddingData';
+import { AuthProvider, useAuth } from './auth/AuthContext';
+import { ProtectedRoute } from './auth/ProtectedRoute';
+import { LoginPage } from './pages/auth/LoginPage';
+import { RegisterPage } from './pages/auth/RegisterPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { DashboardPage } from './pages/DashboardPage';
 import {
   Maximize2,
   Heart,
   Smartphone,
-  X
+  X,
+  User as UserIcon,
+  LogIn,
+  LayoutDashboard,
+  LogOut
 } from 'lucide-react';
 
-export default function App() {
+function AppContent() {
   const {
     invitationData,
     setInvitationData,
@@ -18,8 +28,51 @@ export default function App() {
     resetToDefault
   } = useWeddingData();
 
+  const { user, signOut } = useAuth();
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [isFullscreenStory, setIsFullscreenStory] = useState<boolean>(false);
+  const [currentHash, setCurrentHash] = useState<string>(window.location.hash || '#/');
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setCurrentHash(window.location.hash || '#/');
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Router based on hash
+  if (currentHash === '#/login') {
+    return (
+      <ProtectedRoute requireAuth={false}>
+        <LoginPage />
+      </ProtectedRoute>
+    );
+  }
+
+  if (currentHash === '#/register') {
+    return (
+      <ProtectedRoute requireAuth={false}>
+        <RegisterPage />
+      </ProtectedRoute>
+    );
+  }
+
+  if (currentHash === '#/forgot-password') {
+    return (
+      <ProtectedRoute requireAuth={false}>
+        <ForgotPasswordPage />
+      </ProtectedRoute>
+    );
+  }
+
+  if (currentHash === '#/dashboard') {
+    return (
+      <ProtectedRoute requireAuth={true}>
+        <DashboardPage />
+      </ProtectedRoute>
+    );
+  }
 
   // If in View-Only / Shared Invitation mode (e.g. ?mode=view)
   if (isViewOnly) {
@@ -62,11 +115,11 @@ export default function App() {
             </div>
           </div>
 
-          {/* Action Shortcuts Header */}
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          {/* Action Shortcuts Header & Auth Navbar Status */}
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
             <button
               onClick={() => setIsViewOnly(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition-all active:scale-95"
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition-all active:scale-95"
               title="Lihat Tampilan Seperti Tamu (Tanpa Panel Editor)"
             >
               <Smartphone className="w-3.5 h-3.5 text-sky-400" />
@@ -75,11 +128,51 @@ export default function App() {
 
             <button
               onClick={() => setIsFullscreenStory(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition-all active:scale-95"
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition-all active:scale-95"
             >
               <Maximize2 className="w-3.5 h-3.5" />
               <span>Layar Penuh</span>
             </button>
+
+            {user ? (
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+                <a
+                  href="#/dashboard"
+                  className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition"
+                  title="Dashboard SaaS Anda"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>Dashboard</span>
+                </a>
+                <button
+                  onClick={async () => {
+                    await signOut();
+                    window.location.hash = '#/';
+                  }}
+                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs border border-slate-700 transition"
+                  title="Keluar"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+                <a
+                  href="#/login"
+                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Masuk</span>
+                </a>
+                <a
+                  href="#/register"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition"
+                >
+                  <UserIcon className="w-3.5 h-3.5" />
+                  <span>Daftar</span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -139,9 +232,17 @@ export default function App() {
       {/* Studio Footer */}
       <footer className="border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500">
         <p>
-          Studio Undangan Digital Pernikahan Islami Indonesia 9:16 • 11 Slide Lengkap dengan Dekorasi Bingkai &amp; Customizer
+          Studio Undangan Digital Pernikahan Islami Indonesia 9:16 • 11 Slide Lengkap dengan Dekorasi Bingkai &amp; Customizer SaaS Platform
         </p>
       </footer>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
