@@ -1,14 +1,16 @@
 import { InvitationData } from '../types';
 
-import coverPhoto from '../assets/images/wedding_couple_cover_1784976066387.jpg';
-import bridePhoto from '../assets/images/bride_portrait_1784976080923.jpg';
-import groomPhoto from '../assets/images/groom_portrait_1784976092981.jpg';
+// Optimized CDN image URLs for fast initial load and zero bundle bloat
+const coverPhoto = "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80";
+const bridePhoto = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80";
+const groomPhoto = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80";
 
 export const defaultInvitationData: InvitationData = {
   invitationTitle: "Walimatul 'Ursy Undangan Pernikahan",
   guestName: "Bapak/Ibu/Saudara/i",
   coverPhotoUrl: coverPhoto,
   themePreset: "royal-blue",
+  frameStyle: "islamic-gold",
   groom: {
     fullName: "Ahmad Syahputra, S.T.",
     nickname: "Ahmad",
@@ -78,7 +80,7 @@ export const defaultInvitationData: InvitationData = {
     },
     {
       id: "gal-4",
-      url: coverPhoto,
+      url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80",
       caption: "Mengikat Janji Suci Pernikahan",
       aspectRatio: "portrait"
     }

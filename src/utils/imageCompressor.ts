@@ -5,8 +5,8 @@
  */
 export const compressImageFile = (
   file: File,
-  maxWidth = 1000,
-  maxHeight = 1000,
+  maxWidth = 800,
+  maxHeight = 800,
   quality = 0.8
 ): Promise<string> => {
   return new Promise((resolve, reject) => {

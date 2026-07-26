@@ -3,18 +3,60 @@ import { InvitationData } from '../types';
 import { defaultInvitationData } from '../data/defaultData';
 
 /**
+ * Sanitize and strip heavy or unchanged defaults to ensure share URLs remain very short (< 150 chars)
+ * and prevent browser URL length limits or long messy links.
+ */
+function sanitizeForUrl(data: InvitationData): Partial<InvitationData> {
+  const clean: any = {};
+
+  if (data.invitationTitle && data.invitationTitle !== defaultInvitationData.invitationTitle) {
+    clean.invitationTitle = data.invitationTitle;
+  }
+  if (data.themePreset && data.themePreset !== defaultInvitationData.themePreset) {
+    clean.themePreset = data.themePreset;
+  }
+  if (data.frameStyle && data.frameStyle !== defaultInvitationData.frameStyle) {
+    clean.frameStyle = data.frameStyle;
+  }
+
+  // Essential groom & bride identification
+  clean.groom = {
+    fullName: data.groom?.fullName,
+    nickname: data.groom?.nickname,
+    childNumber: data.groom?.childNumber,
+    fatherName: data.groom?.fatherName,
+    motherName: data.groom?.motherName,
+    instagram: data.groom?.instagram,
+  };
+
+  clean.bride = {
+    fullName: data.bride?.fullName,
+    nickname: data.bride?.nickname,
+    childNumber: data.bride?.childNumber,
+    fatherName: data.bride?.fatherName,
+    motherName: data.bride?.motherName,
+    instagram: data.bride?.instagram,
+  };
+
+  // Events
+  clean.akad = data.akad;
+  clean.resepsi = data.resepsi;
+
+  // Music (only if not base64)
+  if (data.bgMusicUrl && !data.bgMusicUrl.startsWith('data:')) {
+    clean.bgMusicUrl = data.bgMusicUrl;
+  }
+
+  return clean;
+}
+
+/**
  * Compress InvitationData into a compact URL-safe encoded string.
  */
 export function encodeInvitationData(data: InvitationData): string {
   try {
-    // Clone and sanitize large base64 strings so the share URL remains compact (< 2KB)
-    const sanitized = { ...data };
-    if (sanitized.bgMusicUrl && sanitized.bgMusicUrl.startsWith('data:') && sanitized.bgMusicUrl.length > 20000) {
-      // Fall back to default audio track for shared URLs if music is a huge local file
-      sanitized.bgMusicUrl = defaultInvitationData.bgMusicUrl;
-    }
-
-    const jsonString = JSON.stringify(sanitized);
+    const sanitizedObj = sanitizeForUrl(data);
+    const jsonString = JSON.stringify(sanitizedObj);
     return LZString.compressToEncodedURIComponent(jsonString);
   } catch (error) {
     console.error('Failed to encode invitation data:', error);
@@ -41,8 +83,8 @@ export function decodeInvitationData(encodedStr: string): InvitationData | null 
         resepsi: { ...defaultInvitationData.resepsi, ...(parsed.resepsi || {}) },
         quranVerse: { ...defaultInvitationData.quranVerse, ...(parsed.quranVerse || {}) },
         doaText: { ...defaultInvitationData.doaText, ...(parsed.doaText || {}) },
-        gallery: Array.isArray(parsed.gallery) && parsed.gallery.length > 0 ? parsed.gallery : defaultInvitationData.gallery,
-        gifts: Array.isArray(parsed.gifts) && parsed.gifts.length > 0 ? parsed.gifts : defaultInvitationData.gifts,
+        gallery: defaultInvitationData.gallery,
+        gifts: defaultInvitationData.gifts,
       };
     }
   } catch (error) {
@@ -52,9 +94,7 @@ export function decodeInvitationData(encodedStr: string): InvitationData | null 
 }
 
 /**
- * Generate a shareable link that includes the full invitation payload in hash (#d=...)
- * and query parameters (?mode=view&to=GuestName) so guests opening it see the exact
- * customized names, photos, date, venue, music, and theme!
+ * Generate a short, clean shareable link for guests.
  */
 export function getShareableInvitationUrl(data: InvitationData, customGuestName?: string): string {
   if (typeof window === 'undefined') return '';

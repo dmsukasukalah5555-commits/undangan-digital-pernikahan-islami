@@ -61,6 +61,7 @@ export interface InvitationData {
   coverPhotoUrl: string;
   themePreset?: 'royal-blue' | 'emerald-gold' | 'rose-gold' | 'navy-dark' | 'soft-pastel' | 'luxury-dark';
   customBgColor?: string;
+  frameStyle?: 'islamic-gold' | 'islamic-arch' | 'islamic-geometric' | 'islamic-calligraphy' | 'none';
   groom: PersonProfile;
   bride: PersonProfile;
   akad: EventDetails;
