@@ -39,7 +39,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
     { id: 'theme', label: 'Tema & Bingkai', icon: Palette },
     { id: 'music', label: 'Musik Latar', icon: Music },
     { id: 'gallery', label: 'Galeri Foto', icon: ImageIcon },
-    { id: 'share', label: 'Kirim & Tamu', icon: Share2 },
+    { id: 'share', label: 'Publikasi & Tamu', icon: Share2 },
   ] as const;
 
   return (

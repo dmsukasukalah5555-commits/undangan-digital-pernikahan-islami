@@ -10,7 +10,11 @@ import {
   Users,
   Calendar,
   Shield,
-  CheckCircle2
+  CheckCircle2,
+  FolderOpen,
+  CreditCard,
+  LayoutGrid,
+  ShieldAlert
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -45,18 +49,40 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a
+              href="#/billing"
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 transition border border-slate-700"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Billing</span>
+            </a>
+            <a
+              href="#/marketplace"
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 transition border border-slate-700"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Marketplace</span>
+            </a>
+            <a
+              href="#/admin"
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs flex items-center gap-1.5 transition border border-slate-700"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Admin</span>
+            </a>
+
             <a
               href="#/"
               className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs flex items-center gap-1.5 transition shadow"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Buka Editor Utama</span>
+              <span>Studio</span>
             </a>
 
             <button
               onClick={handleLogout}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition"
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition"
               title="Keluar / Logout"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -90,6 +116,13 @@ export const DashboardPage: React.FC = () => {
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>Buat / Edit Undangan Baru</span>
+              </a>
+              <a
+                href="#/my-invitations"
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-2 border border-slate-700 transition"
+              >
+                <FolderOpen className="w-4 h-4" />
+                <span>Kelola Daftar Undangan Saya</span>
               </a>
             </div>
           </div>

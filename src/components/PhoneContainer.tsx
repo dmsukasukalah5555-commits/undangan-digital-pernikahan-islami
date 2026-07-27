@@ -10,6 +10,7 @@ import { Slide5Akad } from './slides/Slide5Akad';
 import { Slide6Resepsi } from './slides/Slide6Resepsi';
 import { Slide7Gallery } from './slides/Slide7Gallery';
 import { Slide8Location } from './slides/Slide8Location';
+import { Slide9GiftRSVP } from './slides/Slide9GiftRSVP';
 import { Slide10Doa } from './slides/Slide10Doa';
 import { Slide11Closing } from './slides/Slide11Closing';
 
@@ -160,6 +161,7 @@ export const PhoneContainer: React.FC<PhoneContainerProps> = ({
     <Slide6Resepsi key="s6" data={data} />,
     <Slide7Gallery key="s7" data={data} />,
     <Slide8Location key="s8" data={data} />,
+    <Slide9GiftRSVP key="s9" data={data} />,
     <Slide10Doa key="s10" data={data} />,
     <Slide11Closing key="s11" data={data} />,
   ], [data, isOpened]);

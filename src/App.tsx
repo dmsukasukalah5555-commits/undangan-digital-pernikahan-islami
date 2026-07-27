@@ -8,6 +8,11 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { MyInvitationsPage } from './pages/MyInvitationsPage';
+import { PublicInvitationPage } from './pages/PublicInvitationPage';
+import { BillingPage } from './pages/BillingPage';
+import { TemplateMarketplacePage } from './pages/TemplateMarketplacePage';
+import { AdminPanel } from './pages/AdminPanel';
 import {
   Maximize2,
   Heart,
@@ -16,7 +21,8 @@ import {
   User as UserIcon,
   LogIn,
   LayoutDashboard,
-  LogOut
+  LogOut,
+  FolderOpen
 } from 'lucide-react';
 
 function AppContent() {
@@ -72,6 +78,43 @@ function AppContent() {
         <DashboardPage />
       </ProtectedRoute>
     );
+  }
+
+  if (currentHash === '#/my-invitations') {
+    return (
+      <ProtectedRoute requireAuth={true}>
+        <MyInvitationsPage />
+      </ProtectedRoute>
+    );
+  }
+
+  if (currentHash === '#/billing') {
+    return (
+      <ProtectedRoute requireAuth={true}>
+        <BillingPage />
+      </ProtectedRoute>
+    );
+  }
+
+  if (currentHash === '#/marketplace') {
+    return (
+      <ProtectedRoute requireAuth={true}>
+        <TemplateMarketplacePage />
+      </ProtectedRoute>
+    );
+  }
+
+  if (currentHash === '#/admin') {
+    return (
+      <ProtectedRoute requireAuth={true}>
+        <AdminPanel />
+      </ProtectedRoute>
+    );
+  }
+
+  if (currentHash.startsWith('#/i/')) {
+    const slug = currentHash.replace('#/i/', '').split('?')[0];
+    return <PublicInvitationPage slug={slug} />;
   }
 
   // If in View-Only / Shared Invitation mode (e.g. ?mode=view)
@@ -136,6 +179,14 @@ function AppContent() {
 
             {user ? (
               <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+                <a
+                  href="#/my-invitations"
+                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition"
+                  title="Daftar Undangan Saya"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  <span>Undanganku</span>
+                </a>
                 <a
                   href="#/dashboard"
                   className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition"
